@@ -293,7 +293,7 @@ document.addEventListener('click', () => {
 }, { once: true });
 
 // start playing at half volume on load
-rainAudio.volume = 0.5;
+rainAudio.volume = 0;
 rainAudio.play();
 
 // update volume when slider moves
