@@ -13,7 +13,7 @@ for (let i = 1; i <= TOTAL_BIRDS; i++) {
   card.innerHTML = `
     <img src="assets/birdsit1/bird${i}.png" alt="Bird ${i}" />
     <div class="lock-icon">🔒</div>
-    <div class="bird-label">Bird ${bird_names[i-1]}</div>
+    <div class="bird-label">${bird_names[i-1]}</div>
   `;
   birdGrid.appendChild(card);
 }
@@ -44,7 +44,8 @@ function unlockBird(number) {
     card.classList.remove('locked');
     card.classList.add('unlocked');
   }
-
+const notifAudio = document.getElementById("notif-audio");
+  notifAudio.play();
   // show notification
   const notif = document.getElementById('unlock-notification');
   notif.textContent = `🐦 You unlocked Bird ${bird_names[number-1]}!`;

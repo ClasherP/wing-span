@@ -1,9 +1,10 @@
-// JavaScript to create a canvas with two poles, a wire, and birds sitting on it
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 canvas.width = canvas.offsetWidth;
 canvas.height = 280;
+
+const birdSlider = document.getElementById('amb-birds');
 
 const W = canvas.width;
 const H = canvas.height;
@@ -11,6 +12,8 @@ const WIRE_Y = 180;
 const WIRE_X1 = 60;
 const WIRE_X2 = W - 60;
 const SLOT_COUNT = 12;
+const POLE_TOP_Y = 70;
+const GRASS_Y = H - 50;
 
 const sittingSprites = [];
 const flyingSprites = [];
@@ -37,17 +40,105 @@ const birds = [];
 function slotX(i) {
   return WIRE_X1 + (i + 1) * ((WIRE_X2 - WIRE_X1) / (SLOT_COUNT + 1));
 }
+function getCurrentHour() {
+  const now = new Date();
+  return now.getHours() + now.getMinutes() / 60;
+}
+
+function drawSkyAndGround() {
+  const hour = getCurrentHour();
+  const isDay=hour >= 7 && hour < 18;
+  const isNight = hour <  5 || hour >= 19;
+  
+  // Sky gradient
+  const skyTop = isDay ? "#42a5f5" : "#0a0a2e";
+  const skyBottom = isDay ? "#90caf9" : "#1a1a4e";
+  const grad = ctx.createLinearGradient(0, 0, 0, GRASS_Y);
+  grad.addColorStop(0, skyTop);
+  grad.addColorStop(1, skyBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, GRASS_Y);
+  
+  //SUN During Day
+  if (isDay) {
+    ctx.beginPath();
+    ctx.arc(W - 60,50,25,0,Math.PI * 2);
+    ctx.fillStyle = '#FFE033';
+    ctx.fill();
+  }
+  // Moon and stars (at night)
+  if (isNight) {
+    // Stars
+    for (let i = 0; i < 30; i++) {
+      ctx.beginPath();
+      ctx.arc(20 + (i * 37) % W, 20 + (i * 13) % 60, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    }
+  // Moon
+    ctx.beginPath();
+    ctx.arc(W - 60, 50, 20, 0, Math.PI * 2);
+    ctx.fillStyle = "#e8eaf6";
+    ctx.fill();
+  // Moon crescent cutout
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(W - 50, 42, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+  }
+  // Grass
+  ctx.fillStyle = isDay ? "#4caf50" : "#2e7d32";
+  ctx.fillRect(0, GRASS_Y, W, H - GRASS_Y);
+}
+
+function drawPolesAndWire() {
+  // Wooden poles
+  [WIRE_X1, WIRE_X2].forEach((px) => {
+    ctx.fillStyle = "#8d5524";
+    ctx.fillRect(px - 5, POLE_TOP_Y, 10, GRASS_Y - POLE_TOP_Y);
+    ctx.fillStyle = "#6d3b1e";
+    ctx.fillRect(px - 2, POLE_TOP_Y, 4, GRASS_Y - POLE_TOP_Y);
+    
+    // Pole caps
+    ctx.fillStyle = "#b07850";
+    ctx.beginPath();
+    ctx.arc(px, POLE_TOP_Y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Red insulators
+    ctx.fillStyle = "#b71c1c";
+    ctx.beginPath();
+    ctx.ellipse(px, WIRE_Y, 7, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // Sagging wire
+  const sagDepth = 14;
+  const wireCtrlX = (WIRE_X1 + WIRE_X2) / 2;
+  const wireCtrlY = WIRE_Y + sagDepth;
+  ctx.beginPath();
+  ctx.moveTo(WIRE_X1, WIRE_Y);
+  ctx.quadraticCurveTo(wireCtrlX, wireCtrlY, WIRE_X2, WIRE_Y);
+  ctx.strokeStyle = "#1a1a1a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// update volume when slider moves
+
+const chirpSound = document.getElementById('bird-audio');
 
   // Play chirp sound
 function playChirp() {
-  const chirpSound = document.getElementById('chirp-audio');
+  
   console.log('Attempting to play chirp...', chirpSound);
   
   if (chirpSound) {
     console.log('Audio element found, currentTime:', chirpSound.currentTime);
     console.log('Audio volume:', chirpSound.volume);
     chirpSound.currentTime = 0;
-    chirpSound.volume = 1.0;
+    
     
     const playPromise = chirpSound.play();
     
@@ -64,6 +155,10 @@ function playChirp() {
     console.log('❌ Audio element not found! Check ID "chirp-audio"');
   }
 }
+chirpSound.volume = 0.5
+birdSlider.addEventListener('input', () => {
+  chirpSound.volume = birdSlider.value / 100;
+});
 
 function addBird() {
   console.log("these are the total bird types")
@@ -114,29 +209,12 @@ function removeAllBirds() {
   drawScene();
 }
 
+
 function drawScene() {
   ctx.clearRect(0, 0, W, H);
-
-  // Draw sky
-  ctx.fillStyle = '#87CEEB';
-  ctx.fillRect(0, 0, W, H);
-
-  // Draw poles
-  ctx.fillStyle = '#555';
-  [[WIRE_X1 - 10, WIRE_Y - 30], [WIRE_X2 + 10, WIRE_Y - 30]].forEach(([px, py]) => {
-    ctx.fillRect(px - 4, py, 8, WIRE_Y - py + 8);
-    ctx.beginPath();
-    ctx.arc(px, py, 6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Draw wire
-  ctx.beginPath();
-  ctx.moveTo(WIRE_X1 - 10, WIRE_Y);
-  ctx.lineTo(WIRE_X2 + 10, WIRE_Y);
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  
+  drawSkyAndGround();
+  drawPolesAndWire();
 
   // Draw birds
   birds.forEach(bird => {
@@ -149,6 +227,7 @@ function drawScene() {
     }
   });
 }
+
 
 function updateBirds() {
   let changed = false;
