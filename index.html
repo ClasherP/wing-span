@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wing Span</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css-files/main.css">
+  <link rel="stylesheet" href="css-files/backdrop.css">
+  <link rel="stylesheet" href="css-files/bird_grids.css">
+  <link rel="icon" href="logo.png">
+</head>
+<body>
+  <input type="color" id="color-picker" style="display:none;">
+  <div id="backdrop-container">
+  <div id="backdrop-a" class="backdrop"></div>
+  <div id="backdrop-b" class="backdrop"></div>
+</div>
+<audio id="rain-audio" src="sound_effects/rain.mp3" loop></audio>
+<audio id="wind-audio" src="sound_effects/wind.mp3" loop></audio>
+<audio id="city-audio" src="sound_effects/city.mp3" loop></audio>
+
+<button id="btn-focus-mode">Focus</button>
+  <div id="top-left-wrap">
+  <button id="game-btn" aria-label="Game">🎮</button>
+  <button id="bird-btn" aria-label="Birds">🐦</button>
+  <button id="hamburger-btn" aria-label="Settings">&#9776;</button>
+
+  <div id="hamburger-menu">
+
+  <div class="menu-section">
+    <label class="menu-label">Timer length</label>
+    <div class="timer-input-row">
+      <input type="number" id="timer-length-input" min="1" max="180" value="25" />
+      <span class="menu-unit">min</span>
+    </div>
+  </div>
+
+    <div class="menu-section">
+        <label class="menu-label">Music volume</label>
+  <div class="ambiance-row">
+    <span class="ambiance-name">🎵 Music</span>
+    <input class="ambiance-slider" type="range" min="0" max="100" value="80" id="music-volume-slider" />
+  </div>
+        <label class="menu-label">Backdrop</label>
+  <button id="btn-cycle-backdrop">Next backdrop ↻</button>
+      <label class="menu-label">Ambiance</label>
+      <div class="ambiance-row">
+        <span class="ambiance-name">🌧 Rain</span>
+        <input class="ambiance-slider" type="range" min="0" max="100" value="50" id="amb-rain" />
+      </div>
+      <div class="ambiance-row">
+        <span class="ambiance-name">🍃 Wind</span>
+        <input class="ambiance-slider" type="range" min="0" max="100" value="0" id="amb-wind" />
+      </div>
+      <div class="ambiance-row">
+        <span class="ambiance-name">🌆 City</span>
+        <input class="ambiance-slider" type="range" min="0" max="100" value="0" id="amb-city" />
+      </div>
+      <div class="ambiance-row">
+        <span class="ambiance-name">🐦 Birds</span>
+        <input class="ambiance-slider" type="range" min="0" max="100" value="50" id="amb-birds" />
+      </div>
+    </div>
+  </div>
+
+  <div id="bird-menu">
+    <p class="menu-label">Bird Collection</p>
+    <div id="bird-grid"></div>
+  </div>
+
+</div>
+  <div id="weather-label">🌥 14°C · Cloudy · London</div>
+
+  <input id="title-label" type="text" placeholder="Click to name your session…" />
+  <span id = "fun_facts">Welcome to Wingspan</span>
+
+  <aside id="task-panel">
+    <h2>Tasks <span id="task-count-badge">0 tasks</span></h2>
+    <div id="task-input-row">
+      <input id="task-input" type="text" placeholder="Add a task…" />
+      <button id="btn-add-task">Add</button>
+    </div>
+    <ul id="task-list"></ul>
+  </aside>
+  <div id = "canvas-wrap">
+    <div id="game-widget">
+      <canvas id="c" height="280"></canvas>
+    </div>
+  </div>
+  <div id="timer-wrap">
+    <button id="btn-start-pause">
+      <span id="timer-label">25:00</span>
+      <span id="timer-state">tap to start</span>
+    </button>
+    <button id="btn-reset">reset</button>
+  </div>
+
+<div id="music-player">
+  <div id="track-name" id="track-name">No track selected</div>
+
+  <div id="music-controls">
+    <button class="music-skip" id="btn-prev">⏮</button>
+    <div id="progress-wrap">
+      <span class="progress-time" id="time-current">0:00</span>
+      <input id="progress-slider" type="range" min="0" max="100" value="0" />
+      <span class="progress-time" id="time-total">0:00</span>
+    </div>
+    <button class="music-skip" id="btn-next">⏭</button>
+  </div>
+  <button id="btn-play-pause">▶</button>
+
+  <!-- dropdown picker -->
+  <div id="track-picker" class="hidden">
+    <ul id="track-list-picker"></ul>
+  </div>
+</div>
+  
+  </div>
+<script src="js-files/birdWire.js"></script>
+<script src="js-files/bird_logic.js"></script>
+<script src="js-files/main.js"></script>
+<script src="js-files/fun_fact.js"></script>
+<script src="js-files/bird_collection.js"></script>
+<div id="unlock-notification">🐦 You unlocked Bird 1!</div>
+</body>
+</html>

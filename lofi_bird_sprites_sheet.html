@@ -1,0 +1,262 @@
+
+<style>
+body { margin: 0; }
+canvas { display: block; width: 100%; image-rendering: pixelated; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 0; }
+.cell { background: #2a2438; border-radius: 10px; padding: 16px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cell canvas { width: 80px; height: 80px; image-rendering: pixelated; }
+.label { font-size: 11px; color: #c8b8e8; font-family: monospace; text-align: center; letter-spacing: 0.5px; }
+.sheet-wrap { background: #1a1528; border-radius: 14px; padding: 16px; }
+.sheet-title { color: #9b8ab8; font-size: 11px; font-family: monospace; margin-bottom: 12px; letter-spacing: 1px; }
+.export-hint { font-size: 11px; color: #6a5a88; font-family: monospace; margin-top: 12px; }
+</style>
+
+<div class="sheet-wrap">
+<div class="sheet-title">// lofi bird sprites — sitting pose · 80×80px each</div>
+<div class="grid" id="grid"></div>
+<div class="export-hint">// right-click any bird → save image as .png · or use the canvas drawImage() code below</div>
+</div>
+
+<script>
+const birds = [
+  {
+    name: "sleepy sparrow",
+    body: "#8b7355", wing: "#6b5535", belly: "#d4c4a0", beak: "#c8902a",
+    eye: "#2a1a0a", pupils: "#fff", accent: null,
+    hat: null, extra: "zz"
+  },
+  {
+    name: "chill robin",
+    body: "#4a5568", wing: "#2d3748", belly: "#e8825a", beak: "#d4a853",
+    eye: "#1a1a2e", pupils: "#fff", accent: "#e8825a",
+    hat: null, extra: null
+  },
+  {
+    name: "jazz crow",
+    body: "#2d2d3a", wing: "#1a1a25", belly: "#3d3d4a", beak: "#8a7a5a",
+    eye: "#4a3a6a", pupils: "#c8b8e8", accent: null,
+    hat: "beret", extra: null
+  },
+  {
+    name: "dreamy finch",
+    body: "#c4a882", wing: "#a08860", belly: "#f0e4c8", beak: "#d4843a",
+    eye: "#3a2a1a", pupils: "#fff", accent: null,
+    hat: null, extra: "~"
+  },
+  {
+    name: "lo-fi dove",
+    body: "#b8c4c8", wing: "#8a9ea8", belly: "#e8eef0", beak: "#c8a878",
+    eye: "#2a3a4a", pupils: "#fff", accent: null,
+    hat: "headphones", extra: null
+  },
+  {
+    name: "tape wren",
+    body: "#7a6858", wing: "#5a4a3a", belly: "#c8b898", beak: "#b87a3a",
+    eye: "#2a1808", pupils: "#d4c4a0", accent: "#c87a5a",
+    hat: null, extra: null
+  },
+  {
+    name: "vinyl pigeon",
+    body: "#6a7a88", wing: "#4a5a68", belly: "#c8d4d8", beak: "#a09078",
+    eye: "#1a2a3a", pupils: "#88aacc", accent: null,
+    hat: "cap", extra: null
+  },
+  {
+    name: "rainy tit",
+    body: "#5a6878", wing: "#3a4858", belly: "#a8b8c8", beak: "#889898",
+    eye: "#1a2838", pupils: "#c8d8e8", accent: "#7a9ab8",
+    hat: null, extra: "..."
+  },
+  {
+    name: "mellow owl",
+    body: "#8a7a5a", wing: "#6a5a3a", belly: "#d8c8a0", beak: "#c89840",
+    eye: "#2a1a08", pupils: "#f0e080", accent: null,
+    hat: null, extra: null, big: true
+  },
+  {
+    name: "study swift",
+    body: "#4a3858", wing: "#2a1838", belly: "#8a78a8", beak: "#8a7a5a",
+    eye: "#1a0828", pupils: "#d8c8f8", accent: "#6a58a8",
+    hat: "glasses", extra: null
+  },
+  {
+    name: "cassette jay",
+    body: "#5a7a88", wing: "#3a5a68", belly: "#a8c8d8", beak: "#c8a850",
+    eye: "#0a1a28", pupils: "#88d8f8", accent: "#4a9ab8",
+    hat: "beret", extra: null
+  }
+];
+
+function drawBird(ctx, bird, size) {
+  const s = size / 80;
+  const cx = 40 * s, cy = 44 * s;
+  ctx.clearRect(0, 0, size, size);
+
+  const bodyW = (bird.big ? 22 : 18) * s;
+  const bodyH = (bird.big ? 16 : 13) * s;
+
+  ctx.fillStyle = bird.wing;
+  ctx.beginPath();
+  ctx.ellipse(cx - 4*s, cy + 2*s, bodyW * 0.85, bodyH * 0.7, 0.3, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = bird.body;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, bodyW, bodyH, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = bird.belly;
+  ctx.beginPath();
+  ctx.ellipse(cx + 2*s, cy + 3*s, bodyW * 0.55, bodyH * 0.6, 0.1, 0, Math.PI*2);
+  ctx.fill();
+
+  if (bird.accent) {
+    ctx.fillStyle = bird.accent;
+    ctx.beginPath();
+    ctx.ellipse(cx + 2*s, cy + 2*s, bodyW * 0.3, bodyH * 0.35, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  const headX = cx + (bird.big ? 18 : 14) * s;
+  const headY = cy - (bird.big ? 12 : 9) * s;
+  const headR = (bird.big ? 12 : 9) * s;
+
+  ctx.fillStyle = bird.body;
+  ctx.beginPath();
+  ctx.arc(headX, headY, headR, 0, Math.PI*2);
+  ctx.fill();
+
+  const eyeX = headX + 3*s, eyeY = headY - 2*s;
+  ctx.fillStyle = bird.eye;
+  ctx.beginPath();
+  ctx.arc(eyeX, eyeY, 3.5*s, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = bird.pupils;
+  ctx.beginPath();
+  ctx.arc(eyeX + 0.8*s, eyeY - 0.8*s, 1.2*s, 0, Math.PI*2);
+  ctx.fill();
+
+  if (bird.big) {
+    ctx.fillStyle = bird.belly;
+    ctx.beginPath();
+    ctx.arc(headX - 2*s, headY + 2*s, 5*s, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(headX - 8*s, headY - 4*s, 3*s, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(headX + 2*s, headY - 8*s, 3*s, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = bird.beak;
+  ctx.beginPath();
+  ctx.moveTo(headX + headR - 1*s, headY);
+  ctx.lineTo(headX + headR + 7*s, headY + 1.5*s);
+  ctx.lineTo(headX + headR - 1*s, headY + 4*s);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = bird.body;
+  ctx.beginPath();
+  ctx.moveTo(cx - bodyW + 2*s, cy + 4*s);
+  ctx.lineTo(cx - bodyW - 6*s, cy + 12*s);
+  ctx.lineTo(cx - bodyW + 8*s, cy + 10*s);
+  ctx.closePath();
+  ctx.fill();
+
+  if (bird.hat === "beret") {
+    ctx.fillStyle = "#3a2a5a";
+    ctx.beginPath();
+    ctx.ellipse(headX - 2*s, headY - headR + 1*s, headR * 1.1, headR * 0.45, -0.2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#4a3a6a";
+    ctx.beginPath();
+    ctx.ellipse(headX + 3*s, headY - headR - 1*s, 4*s, 2*s, 0.4, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  if (bird.hat === "cap") {
+    ctx.fillStyle = "#2a3a4a";
+    ctx.beginPath();
+    ctx.ellipse(headX, headY - headR + 2*s, headR, headR*0.4, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.rect(headX - headR*0.9, headY - headR - 2*s, headR*1.8, headR*0.7);
+    ctx.fill();
+    ctx.fillStyle = "#3a5a6a";
+    ctx.beginPath();
+    ctx.moveTo(headX + headR*0.9, headY - headR + 4*s);
+    ctx.lineTo(headX + headR*0.9 + 8*s, headY - headR + 5*s);
+    ctx.lineTo(headX + headR*0.9, headY - headR + 8*s);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (bird.hat === "headphones") {
+    ctx.strokeStyle = "#3a3a5a";
+    ctx.lineWidth = 2.5*s;
+    ctx.beginPath();
+    ctx.arc(headX, headY, headR + 3*s, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+    ctx.fillStyle = "#5a5a8a";
+    ctx.beginPath();
+    ctx.arc(headX - (headR+3)*s*0.98, headY + 1*s, 4*s, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(headX + (headR+2)*s*0.85, headY - 3*s, 4*s, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  if (bird.hat === "glasses") {
+    ctx.strokeStyle = "#8a7ab8";
+    ctx.lineWidth = 1.5*s;
+    ctx.beginPath();
+    ctx.arc(eyeX, eyeY, 4.5*s, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(eyeX - 8*s, eyeY, 4.5*s, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(eyeX - 3.5*s, eyeY);
+    ctx.lineTo(eyeX - 4.5*s, eyeY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(eyeX + 4.5*s, eyeY);
+    ctx.lineTo(eyeX + 7*s, eyeY - 2*s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(eyeX - 12.5*s, eyeY);
+    ctx.lineTo(eyeX - 14*s, eyeY - 2*s);
+    ctx.stroke();
+  }
+
+  if (bird.extra) {
+    ctx.fillStyle = "#c8b8e8";
+    ctx.font = `${10*s}px monospace`;
+    ctx.textAlign = "center";
+    ctx.fillText(bird.extra, cx - 14*s, cy - 20*s);
+  }
+}
+
+const grid = document.getElementById('grid');
+
+birds.forEach((bird, i) => {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 80;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  drawBird(ctx, bird, 80);
+
+  const label = document.createElement('div');
+  label.className = 'label';
+  label.textContent = bird.name;
+
+  cell.appendChild(canvas);
+  cell.appendChild(label);
+  grid.appendChild(cell);
+});
+</script>
