@@ -287,14 +287,16 @@ document.addEventListener('click', () => {
   rainAudio.play();
   windAudio.volume = 0;
   cityAudio.volume = 0;
+  rainAudio.volume = 0;
   cityAudio.play();
   windAudio.play();
+  rainAudio.play();
+
 
 }, { once: true });
 
 // start playing at half volume on load
-rainAudio.volume = 0;
-rainAudio.play();
+
 
 // update volume when slider moves
 rainSlider.addEventListener('input', () => {
