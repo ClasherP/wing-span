@@ -180,3 +180,18 @@
     max-width: 50vw;
   }
 }
+
+.ambiance-slider, #progress-slider {
+  -webkit-appearance: none;
+  height: 20px; /* bigger touch target */
+  cursor: pointer;
+}
+
+.ambiance-slider::-webkit-slider-thumb,
+#progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent2);
+}
